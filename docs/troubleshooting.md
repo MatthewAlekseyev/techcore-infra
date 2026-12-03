@@ -33,3 +33,14 @@ grep ловит их по подстроке httpd (имена-обманки).
 вторая линия — tftp-portrange в dnsmasq и явное правило nft на диапазон.
 Урок: см. ADR-0002; эту мину нельзя поймать при написании конфига — она проявляется
 только на живом тесте, поэтому проверяется до теста, а не после.
+
+---
+
+## I2.2 findings (Ansible on ALT p10)
+- control Ansible = 2.9.27: FQCN `ansible.builtin.*` недоступен (появился в 2.10); hostname/timezone/lineinfile/authorized_key = core → короткие имена; скоуп синтаксиса = 2.9.
+- group_vars резолвится относительно каталога inventory ИЛИ playbook, НЕ корня проекта → держим в `inventory/group_vars/`.
+- playbook в `playbooks/` не видит `roles/` → `[defaults] roles_path = ./roles`.
+- SSH по паролю требует sshpass на control; после первого прогона — key-based (authorized_key), `-k` только bootstrap.
+- scm даёт `allow_su`, не sudo → первый прогон `become_method=su` (root-pw); bootstrap sudo drop-in добавить в base для флота.
+- inventory authority: имя из резерва `dhcp-host` по MAC (перебивает client-sent hostname), присутствие из leases, фильтр `lab-*` отсекает эфемерных PXE-клиентов.
+- lab-компромисс: root/localadm = единый слабый пароль; Фаза 5 Vault + Фаза 6 hardening; SSH root-login выключен.
