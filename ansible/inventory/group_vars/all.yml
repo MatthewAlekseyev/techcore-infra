@@ -1,0 +1,2 @@
+base_timezone: Europe/Moscow
+base_ssh_pubkey: "~/.ssh/id_ed25519.pub"

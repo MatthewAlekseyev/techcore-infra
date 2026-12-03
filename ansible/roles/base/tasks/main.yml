@@ -1,0 +1,21 @@
+- name: hostname converges to inventory name
+  hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: timezone
+  timezone:
+    name: "{{ base_timezone }}"
+
+- name: /etc/hosts entries for lab fleet
+  lineinfile:
+    path: /etc/hosts
+    regexp: "^{{ hostvars[item].ansible_host }}\\s"
+    line: "{{ hostvars[item].ansible_host }} {{ item }}"
+    state: present
+  loop: "{{ groups['all'] }}"
+
+- name: deploy control SSH key to localadm
+  authorized_key:
+    user: localadm
+    state: present
+    key: "{{ lookup('file', base_ssh_pubkey) }}"
