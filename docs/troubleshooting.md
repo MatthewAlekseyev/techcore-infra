@@ -44,3 +44,13 @@ grep ловит их по подстроке httpd (имена-обманки).
 - scm даёт `allow_su`, не sudo → первый прогон `become_method=su` (root-pw); bootstrap sudo drop-in добавить в base для флота.
 - inventory authority: имя из резерва `dhcp-host` по MAC (перебивает client-sent hostname), присутствие из leases, фильтр `lab-*` отсекает эфемерных PXE-клиентов.
 - lab-компромисс: root/localadm = единый слабый пароль; Фаза 5 Vault + Фаза 6 hardening; SSH root-login выключен.
+
+---
+
+## I2.3 findings (chrony + сеть на ALT p10)
+- dnsmasq `port=0` + resolvconf: dnsmasq регистрирует себя как `lo.dnsmasq` → nameserver 127.0.0.1; `interface_order='lo.*'` ставит его первым. При выключенном DNS это мёртвый резолвер → chrony pool = «unknown address» → local stratum 8. Состояние ALT: `/run/resolvconf/interfaces/` (не `interface`), генерация `/var/resolv/etc/resolv.conf`. Фикс: `resolvconf -d lo.dnsmasq` + регистрация NAT-iface.
+- chronyd резолвит имена источников при старте: после починки DNS нужен restart, иначе источники остаются unknown.
+- local reference mode маскируется: `Leap Normal`, `System time ~0`, `Root delay 0` — это самоотсылка. Признак = `Reference ID 7F7F0101`.
+- chrony-иерархия требует явного allow UDP/123: PXE-ruleset имел только {67,68,69} при `input policy drop` → DC `TX>0/RX=0`, prov `chronyc clients` пуст, демон при этом слушает. Фикс: scoped accept на enp0s8 из lab-подсети.
+- stratum = hop-счёт, не точность. Reach octal: 17 = 4 успешных опроса из 8, 377 = все.
+- На будущих клиентах DC тоже понадобится inbound UDP/123 — заложить сразу.
