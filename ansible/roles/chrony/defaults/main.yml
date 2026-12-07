@@ -1,0 +1,9 @@
+---
+chrony_package: chrony
+chrony_unit: chronyd
+chrony_conf: /etc/chrony.conf
+chrony_driftfile: /var/lib/chrony/drift
+chrony_local_stratum: 8
+chrony_servers: []
+chrony_pool: []
+chrony_allow: []

@@ -1,0 +1,2 @@
+chrony_servers: [192.168.100.10]
+chrony_allow: [192.168.100.0/24]

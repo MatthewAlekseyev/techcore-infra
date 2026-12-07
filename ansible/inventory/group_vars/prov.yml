@@ -1,0 +1,2 @@
+chrony_pool: [pool.ntp.org]
+chrony_allow: [192.168.100.0/24]

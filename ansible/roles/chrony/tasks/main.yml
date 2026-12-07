@@ -1,0 +1,19 @@
+---
+- name: install chrony
+  package:
+    name: "{{ chrony_package }}"
+    state: present
+
+- name: render chrony.conf
+  template:
+    src: chrony.conf.j2
+    dest: "{{ chrony_conf }}"
+    mode: '0644'
+    backup: true
+  notify: restart chrony
+
+- name: enable and start chrony
+  service:
+    name: "{{ chrony_unit }}"
+    state: started
+    enabled: true

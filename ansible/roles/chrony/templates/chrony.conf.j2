@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+{% for p in chrony_pool %}
+pool {{ p }} iburst maxsources 4
+{% endfor %}
+{% for s in chrony_servers %}
+server {{ s }} iburst
+{% endfor %}
+{% for a in chrony_allow %}
+allow {{ a }}
+{% endfor %}
+local stratum {{ chrony_local_stratum }}
+makestep 1.0 3
+driftfile {{ chrony_driftfile }}
+rtcsync
