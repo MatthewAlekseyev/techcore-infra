@@ -26,6 +26,7 @@ table inet filter {
         iifname "enp0s8" ip saddr 192.168.100.0/24 tcp dport 22 \
             ct state new limit rate 6/minute burst 10 packets accept
         iifname "enp0s8" udp dport { 67, 68, 69 } accept
+        iifname "enp0s8" udp dport 123 accept
         iifname "enp0s8" tcp dport { 80, 443, 25151 } accept
         limit rate 5/minute burst 10 packets \
             log prefix "NFT-DROP-IN: " counter drop
