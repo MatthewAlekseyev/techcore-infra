@@ -1,0 +1,11 @@
+[Unit]
+Description=Fix machine resolver (drop dead lo.dnsmasq, register NAT iface)
+After=network-online.target dnsmasq.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/resolvfix.sh
+
+[Install]
+WantedBy=multi-user.target
