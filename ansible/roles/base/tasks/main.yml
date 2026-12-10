@@ -7,10 +7,14 @@
     name: "{{ base_timezone }}"
 
 - name: /etc/hosts entries for lab fleet
+  vars:
+    _ip: "{{ hostvars[item].ansible_host }}"
+    _fqdn: "{{ hostvars[item].host_fqdn | default('') }}"
+    _names: "{{ ([_fqdn, item] | reject('equalto', '') | unique) | join(' ') }}"
   lineinfile:
     path: /etc/hosts
-    regexp: "^{{ hostvars[item].ansible_host }}\\s"
-    line: "{{ hostvars[item].ansible_host }} {{ item }}"
+    regexp: "^{{ _ip | regex_escape }}\\s"
+    line: "{{ _ip }} {{ _names }}"
     state: present
   loop: "{{ groups['all'] }}"
 
